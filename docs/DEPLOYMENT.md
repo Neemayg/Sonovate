@@ -95,6 +95,21 @@ After every branch was merged into `main` (`a16aa30`, README `7d9864f`):
 - **Supabase**: nothing to push (no new migrations since `20261114100000_alert_email`).
 - Not checked live: a signed-in analysis on the deployed stack after this redeploy.
 
+## Social sign-in (2026-11-14)
+
+"Continue with Google" and "Continue with GitHub" are live on Sign in and Create account (`81aed0d`).
+
+- **GitHub:** OAuth App "Sonovate" on the owner's GitHub account (client ID `Ov23lihrbcVPbcmI4uex`),
+  homepage the Vercel origin, callback `https://elvxwxgbtcfzviyzmktx.supabase.co/auth/v1/callback`.
+- **Google:** Google Cloud project "Gemini Project4" (`gen-lang-client-0145334373`; the account was at
+  its project limit, so an unused project was reused). Google Auth Platform branding "Sonovate",
+  audience External, web client "Sonovate web" (JavaScript origin the Vercel origin, redirect URI the
+  Supabase callback). **Still in Testing mode:** only listed test users (the owner) can sign in with
+  Google. Publishing needs a privacy-policy page and authorised domain on the Branding page.
+- **Supabase:** both providers switched on with their client IDs and secrets (secrets entered by the
+  owner). Checked: `/auth/v1/settings` reports both enabled; `/auth/v1/authorize` redirects to the
+  right client for each.
+
 ## MCP evaluation (2026-11-14)
 
 Which Model Context Protocol connectors helped the deployment, and which were not worth adding.
