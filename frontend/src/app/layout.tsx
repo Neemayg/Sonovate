@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Instrument_Serif } from "next/font/google";
 import { AuthProvider } from "@/components/AuthProvider";
+import { ServiceWorker } from "@/components/ServiceWorker";
 import { INTRO_SCRIPT } from "@/lib/intro";
 import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
@@ -38,13 +39,21 @@ export const metadata: Metadata = {
   description:
     "Acoustic anomaly screening for bearings and gearboxes: compare new machine recordings with each machine's own normal sound (research prototype).",
   applicationName: "Sonovate",
+  // Installed app (PWA): home-screen title and icon on iOS; the manifest covers Android and desktop.
+  appleWebApp: { capable: true, title: "Sonovate", statusBarStyle: "black" },
+  icons: {
+    icon: [{ url: "/favicon.ico", sizes: "48x48" }, { url: "/icons/icon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  // Browser chrome colour; dark is the default theme.
+  // Browser and installed-app chrome colour; dark is the default theme.
   themeColor: "#101112",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -63,6 +72,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <AuthProvider>{children}</AuthProvider>
+        <ServiceWorker />
       </body>
     </html>
   );

@@ -10162,3 +10162,28 @@ a.journey-link:hover {
   display: grid;
   gap: 0.5rem;
 }
+
+/* --- installed app (PWA): offline page and safe areas --------------------- */
+.offline-page {
+  padding-top: 18vh;
+  text-align: center;
+}
+
+.offline-mark {
+  color: var(--accent);
+  margin: 0 0 1rem;
+}
+
+.offline-page .muted {
+  max-width: 34ch;
+  margin: 0.5rem auto 1.5rem;
+}
+
+/* Keep content clear of the notch and home indicator when opened as an app. */
+@media (display-mode: standalone) {
+  body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
