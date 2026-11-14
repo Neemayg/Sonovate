@@ -609,7 +609,10 @@ export async function getProductModel(): Promise<ModelVersionInfo | null> {
 export type ServiceStatus = "online" | "unreachable" | "not_configured";
 
 // Pings the inference service's public health endpoint. It says only whether
-// analysis requests can currently reach the service.
+// analysis requests can currently reach the service. The hosted service scales
+// to zero when idle and needs about 10-25 s to start, so callers retry with
+// WAKE_TIMEOUT_MS before calling it unreachable (the ping itself wakes it).
+export const WAKE_TIMEOUT_MS = 45000;
 export async function checkAnalysisService(timeoutMs = 4000): Promise<ServiceStatus> {
   if (!INFERENCE_API_URL) return "not_configured";
   const controller = new AbortController();

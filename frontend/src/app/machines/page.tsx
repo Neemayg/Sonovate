@@ -9,6 +9,7 @@ import {
   MachineTable,
   ModelPanel,
   NextStepCard,
+  type ServiceView,
   OverviewStrip,
   buildActivity,
 } from "@/components/Dashboard";
@@ -25,7 +26,7 @@ import {
   type MachineOverview,
   type ModelVersionInfo,
   type RecentAnalysis,
-  type ServiceStatus,
+  WAKE_TIMEOUT_MS,
 } from "@/lib/api";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -39,7 +40,7 @@ function Overview() {
   const [weekCount, setWeekCount] = useState<number | null>(null);
   const [model, setModel] = useState<ModelVersionInfo | null | undefined>(undefined);
   const [modelError, setModelError] = useState<string | null>(null);
-  const [service, setService] = useState<ServiceStatus | "checking">("checking");
+  const [service, setService] = useState<ServiceView>("checking");
 
   useEffect(() => {
     listMachineOverviews()
@@ -57,7 +58,13 @@ function Overview() {
     getProductModel()
       .then(setModel)
       .catch((err: Error) => setModelError(err.message));
-    checkAnalysisService().then(setService);
+    // A quick ping first; if the hosted service is asleep, the ping wakes it,
+    // so wait for the start-up before calling it unreachable.
+    checkAnalysisService().then(async (status) => {
+      if (status !== "unreachable") return setService(status);
+      setService("waking");
+      setService(await checkAnalysisService(WAKE_TIMEOUT_MS));
+    });
   }, []);
 
   // A brand-new account sees the three first steps instead of an empty

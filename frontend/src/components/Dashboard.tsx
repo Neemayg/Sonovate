@@ -98,15 +98,18 @@ export const Icons = {
 
 // --- compact header -----------------------------------------------------------
 
-const SERVICE_LABEL: Record<ServiceStatus | "checking", string> = {
+export type ServiceView = ServiceStatus | "checking" | "waking";
+
+const SERVICE_LABEL: Record<ServiceView, string> = {
   checking: "Checking analysis service…",
+  waking: "Analysis service starting up…",
   online: "Analysis service online",
   unreachable: "Analysis service unreachable",
   not_configured: "Analysis service not configured",
 };
 
 // No name is derived from the email address: accounts have no display name.
-export function DashHeader({ service }: { service: ServiceStatus | "checking" }) {
+export function DashHeader({ service }: { service: ServiceView }) {
   const today = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
   return (
     <header className="dash-head">
@@ -120,6 +123,7 @@ export function DashHeader({ service }: { service: ServiceStatus | "checking" })
         <span className={`chip chip-service is-${service}`} role="status">
           <span className="chip-dot" aria-hidden="true" />
           {SERVICE_LABEL[service]}
+          {service === "waking" && <span className="visually-hidden"> It sleeps when idle and takes up to about 30 seconds to start.</span>}
         </span>
         <Link href="/machines/new" className="btn btn-primary">
           {Icons.plus} Add machine

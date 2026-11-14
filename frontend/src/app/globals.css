@@ -3487,7 +3487,8 @@ input::placeholder {
   background: var(--muted);
 }
 
-.chip-service.is-checking .chip-dot {
+.chip-service.is-checking .chip-dot,
+.chip-service.is-waking .chip-dot {
   animation: pulse 1.1s ease-in-out infinite;
 }
 
