@@ -353,11 +353,25 @@ email_optional = false
 # credentials in supabase/.env (see supabase/.env.example; never commit them),
 # set enabled = true, then restart the stack. In Google Cloud the client's
 # authorized redirect URI must be http://127.0.0.1:54321/auth/v1/callback.
-# The frontend shows the Google button only while this is enabled.
+# The sign-in page always shows Continue with Google / GitHub; while a provider
+# is off, its button says so instead of redirecting.
 [auth.external.google]
 enabled = false
 client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
 secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_SECRET)"
+redirect_uri = ""
+url = ""
+skip_nonce_check = false
+email_optional = false
+
+# GitHub sign-in for local development, set up the same way: an OAuth App in
+# GitHub (Settings -> Developer settings -> OAuth Apps) with the authorization
+# callback URL http://127.0.0.1:54321/auth/v1/callback, credentials in
+# supabase/.env, enabled = true, restart the stack.
+[auth.external.github]
+enabled = false
+client_id = "env(SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_SECRET)"
 redirect_uri = ""
 url = ""
 skip_nonce_check = false

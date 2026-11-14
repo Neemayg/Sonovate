@@ -120,6 +120,7 @@ No new connector was connected without the owner's approval and no MCP address w
 | Auth → Leaked-password protection | n/a locally | **On** (rejects passwords found in breaches). |
 | Auth → CAPTCHA | off | **On** for sign-up and sign-in (hCaptcha or Turnstile), since anyone can register. |
 | Auth → Google provider | off; credentials in git-ignored `supabase/.env` | On only if wanted: a production OAuth client whose authorized redirect URI is `https://<project>.supabase.co/auth/v1/callback` and JavaScript origin is the frontend origin. Keep the secret in the dashboard, never in git. |
+| Auth → GitHub provider | off; credentials in git-ignored `supabase/.env` | A GitHub OAuth App (owner's account → Settings → Developer settings → OAuth Apps) with homepage `https://<frontend>` and authorization callback URL `https://<project>.supabase.co/auth/v1/callback`; client ID and secret pasted into Supabase → Authentication → Sign In / Providers → GitHub. |
 | Storage → `recordings` bucket | private, 2 MiB limit, WAV MIME types (set by migration) | Keep private. Confirm the 2 MiB file-size limit and allowed MIME types survived; the project-wide upload limit must be at least 2 MiB. |
 | Advisors | clean locally | Run the security and performance advisors after the first push. |
 

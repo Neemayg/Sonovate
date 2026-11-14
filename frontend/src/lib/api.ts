@@ -137,28 +137,37 @@ export async function updatePassword(password: string): Promise<void> {
   if (error) throw new Error(friendlyAuthError(error.code, error.message));
 }
 
-// Asks Supabase Auth which sign-in providers are switched on, so the UI only
-// offers Google when the local stack has been configured for it.
-export async function isGoogleSignInEnabled(): Promise<boolean> {
+// Social sign-in through Supabase Auth (OAuth with PKCE). The provider sends the
+// browser back to Supabase, which redirects to /auth/callback with a one-time
+// code. A first sign-in creates the account; later ones sign in to it.
+export type OAuthProvider = "google" | "github";
+export const OAUTH_PROVIDERS: { id: OAuthProvider; label: string }[] = [
+  { id: "google", label: "Google" },
+  { id: "github", label: "GitHub" },
+];
+
+// Asks Supabase Auth which social providers are switched on for this project.
+// Null when the settings could not be read (the button then just tries).
+export async function enabledOAuthProviders(): Promise<Record<OAuthProvider, boolean> | null> {
   try {
     const res = await fetch(`${SUPABASE_URL}/auth/v1/settings`, {
       headers: { apikey: SUPABASE_PUBLISHABLE_KEY },
     });
-    if (!res.ok) return false;
+    if (!res.ok) return null;
     const body = await res.json();
-    return body?.external?.google === true;
+    return { google: body?.external?.google === true, github: body?.external?.github === true };
   } catch {
-    return false;
+    return null;
   }
 }
 
-// Redirects the browser to Google; Supabase sends it back to /auth/callback.
-export async function signInWithGoogle(): Promise<void> {
+// Redirects the browser to the provider; Supabase sends it back to /auth/callback.
+export async function signInWithProvider(provider: OAuthProvider): Promise<void> {
   const { error } = await supabase().auth.signInWithOAuth({
-    provider: "google",
+    provider,
     options: { redirectTo: `${window.location.origin}/auth/callback` },
   });
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(friendlyAuthError(error.code, error.message));
 }
 
 export async function signOut(): Promise<void> {

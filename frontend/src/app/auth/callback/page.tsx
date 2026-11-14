@@ -7,7 +7,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { Brand } from "@/components/Brand";
 import { ErrorMessage, Loading } from "@/components/Status";
 
-// Google (via Supabase Auth) redirects here with ?code=... on success or
+// Google or GitHub (via Supabase Auth) redirects here with ?code=... on success or
 // ?error=...&error_description=... on failure. The Supabase client exchanges
 // the code for a session on load; this page waits for it, then moves on.
 export default function AuthCallbackPage() {
@@ -40,7 +40,7 @@ export default function AuthCallbackPage() {
       <h1 className="visually-hidden">Finishing sign-in</h1>
       {failed ? (
         <>
-          <ErrorMessage>{providerError ?? "Google sign-in did not complete. Please try again."}</ErrorMessage>
+          <ErrorMessage>{providerError ?? "Sign-in did not complete. Please try again."}</ErrorMessage>
           <p>
             <Link href="/login">Back to sign in</Link>
           </p>

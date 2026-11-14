@@ -10,7 +10,16 @@ import { ErrorMessage } from "@/components/Status";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { Turnstile } from "@/components/Turnstile";
 import { PASSWORD_HINT, passwordProblem } from "@/lib/authMessages";
-import { isGoogleSignInEnabled, requestPasswordReset, signIn, signInWithGoogle, signUp, TURNSTILE_SITE_KEY } from "@/lib/api";
+import {
+  enabledOAuthProviders,
+  OAUTH_PROVIDERS,
+  requestPasswordReset,
+  signIn,
+  signInWithProvider,
+  signUp,
+  TURNSTILE_SITE_KEY,
+  type OAuthProvider,
+} from "@/lib/api";
 
 type Mode = "sign-in" | "sign-up" | "reset";
 
@@ -34,6 +43,19 @@ function GoogleMark() {
     </svg>
   );
 }
+
+function GitHubMark() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <path
+        fill="currentColor"
+        d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+      />
+    </svg>
+  );
+}
+
+const PROVIDER_MARK: Record<OAuthProvider, () => React.JSX.Element> = { google: GoogleMark, github: GitHubMark };
 
 function EyeIcon({ open }: { open: boolean }) {
   return (
@@ -60,7 +82,8 @@ function AuthForm() {
   const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [googleEnabled, setGoogleEnabled] = useState(false);
+  // Which social providers Supabase has switched on; null = not known.
+  const [providers, setProviders] = useState<Record<OAuthProvider, boolean> | null>(null);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaReset, setCaptchaReset] = useState(0);
   const handleCaptchaError = useCallback((message: string) => setError(message), []);
@@ -70,7 +93,7 @@ function AuthForm() {
   }, [session, router]);
 
   useEffect(() => {
-    isGoogleSignInEnabled().then(setGoogleEnabled);
+    enabledOAuthProviders().then(setProviders);
   }, []);
 
   function switchMode(next: Mode) {
@@ -80,13 +103,18 @@ function AuthForm() {
     setInfo(null);
   }
 
-  async function handleGoogle() {
-    setBusy(true);
+  async function handleProvider(provider: OAuthProvider, label: string) {
     setError(null);
+    setInfo(null);
+    if (providers && !providers[provider]) {
+      setError(`Continue with ${label} is not switched on for this site yet. Use your email for now.`);
+      return;
+    }
+    setBusy(true);
     try {
-      await signInWithGoogle(); // navigates away on success
+      await signInWithProvider(provider); // navigates away on success
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not start Google sign-in.");
+      setError(err instanceof Error ? err.message : `Could not start ${label} sign-in.`);
       setBusy(false);
     }
   }
@@ -161,11 +189,24 @@ function AuthForm() {
             : "Create an account, then register your first machine and record its normal sound."}
       </p>
 
-      {googleEnabled && !resetting && (
+      {!resetting && (
         <>
-          <button type="button" className="btn btn-outline btn-block" onClick={handleGoogle} disabled={busy}>
-            <GoogleMark /> Continue with Google
-          </button>
+          <div className="oauth-buttons">
+            {OAUTH_PROVIDERS.map(({ id, label }) => {
+              const Mark = PROVIDER_MARK[id];
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className="btn btn-outline btn-block"
+                  onClick={() => handleProvider(id, label)}
+                  disabled={busy}
+                >
+                  <Mark /> Continue with {label}
+                </button>
+              );
+            })}
+          </div>
           <p className="divider">or with email</p>
         </>
       )}
