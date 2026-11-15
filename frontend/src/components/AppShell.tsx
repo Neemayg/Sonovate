@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, type ReactNode } from "react";
-import { signOut } from "@/lib/api";
+import { signOut, warmAnalysisService } from "@/lib/api";
 import { useAuth } from "./AuthProvider";
 import { Brand } from "./Brand";
 import { Loading } from "./Status";
@@ -48,6 +48,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!loading && !session) router.replace("/login");
   }, [loading, session, router]);
+
+  // Start waking the analysis service in the background on any signed-in page.
+  useEffect(() => {
+    if (session) void warmAnalysisService();
+  }, [session]);
 
   if (loading || !session) {
     return (

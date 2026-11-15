@@ -627,6 +627,20 @@ export async function checkAnalysisService(timeoutMs = 4000): Promise<ServiceSta
   }
 }
 
+// Wakes the hosted analysis service as soon as a signed-in user opens the app,
+// so it is warm by the time they upload a check (it sleeps after 5 idle
+// minutes and needs about 10-25 s to start). One shared attempt per page load:
+// a long ping, then one retry, before reporting unreachable. Only signed-in
+// pages call it, so anonymous visitors and crawlers never start the service.
+let warming: Promise<ServiceStatus> | null = null;
+export function warmAnalysisService(): Promise<ServiceStatus> {
+  warming ??= (async () => {
+    const first = await checkAnalysisService(WAKE_TIMEOUT_MS);
+    return first === "unreachable" ? checkAnalysisService(WAKE_TIMEOUT_MS) : first;
+  })();
+  return warming;
+}
+
 // --- inference service ------------------------------------------------------
 
 export type AnalysisResult =

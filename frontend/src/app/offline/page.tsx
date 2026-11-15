@@ -18,6 +18,7 @@ export default function OfflinePage() {
       </p>
       <p>
         {/* A plain link forces a real page load once the connection is back. */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full reload is intended here */}
         <a href="/machines" className="btn btn-primary">
           Try again
         </a>

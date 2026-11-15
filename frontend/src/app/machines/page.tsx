@@ -16,7 +16,6 @@ import {
 import { SkeletonBlock } from "@/components/MonitoringStatus";
 import { ErrorMessage } from "@/components/Status";
 import {
-  checkAnalysisService,
   countAnalysesSince,
   getProductModel,
   listAlertEpisodes,
@@ -26,7 +25,7 @@ import {
   type MachineOverview,
   type ModelVersionInfo,
   type RecentAnalysis,
-  WAKE_TIMEOUT_MS,
+  warmAnalysisService,
 } from "@/lib/api";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -58,13 +57,9 @@ function Overview() {
     getProductModel()
       .then(setModel)
       .catch((err: Error) => setModelError(err.message));
-    // A quick ping first; if the hosted service is asleep, the ping wakes it,
-    // so wait for the start-up before calling it unreachable.
-    checkAnalysisService().then(async (status) => {
-      if (status !== "unreachable") return setService(status);
-      setService("waking");
-      setService(await checkAnalysisService(WAKE_TIMEOUT_MS));
-    });
+    // Shared with AppShell: the service is woken in the background, and the
+    // header only shows something once it is ready (or genuinely unavailable).
+    warmAnalysisService().then(setService);
   }, []);
 
   // A brand-new account sees the three first steps instead of an empty

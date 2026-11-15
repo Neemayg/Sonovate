@@ -100,12 +100,14 @@ export const Icons = {
 
 export type ServiceView = ServiceStatus | "checking" | "waking";
 
-const SERVICE_LABEL: Record<ServiceView, string> = {
-  checking: "Checking analysis service…",
-  waking: "Analysis service starting up…",
-  online: "Analysis service online",
-  unreachable: "Analysis service unreachable",
-  not_configured: "Analysis service not configured",
+// Start-up is invisible: the service is woken in the background, and the chip
+// appears only once analysis is ready, or if it genuinely cannot be reached.
+const SERVICE_LABEL: Record<ServiceView, string | null> = {
+  checking: null,
+  waking: null,
+  online: "Analysis ready",
+  unreachable: "Analysis temporarily unavailable. Try again in a few minutes.",
+  not_configured: "Analysis is not set up for this site",
 };
 
 // No name is derived from the email address: accounts have no display name.
@@ -120,11 +122,12 @@ export function DashHeader({ service }: { service: ServiceView }) {
         <h1>Machine monitoring</h1>
       </div>
       <div className="dash-head-side">
-        <span className={`chip chip-service is-${service}`} role="status">
-          <span className="chip-dot" aria-hidden="true" />
-          {SERVICE_LABEL[service]}
-          {service === "waking" && <span className="visually-hidden"> It sleeps when idle and takes up to about 30 seconds to start.</span>}
-        </span>
+        {SERVICE_LABEL[service] && (
+          <span className={`chip chip-service is-${service}`} role="status">
+            <span className="chip-dot" aria-hidden="true" />
+            {SERVICE_LABEL[service]}
+          </span>
+        )}
         <Link href="/machines/new" className="btn btn-primary">
           {Icons.plus} Add machine
         </Link>
